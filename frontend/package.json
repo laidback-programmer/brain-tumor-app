@@ -1,0 +1,29 @@
+{
+  "name": "swin-evdnet-workspace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.12.0" },
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "next build --webpack && node scripts/finalize-export.mjs",
+    "start": "node --env-file-if-exists=.env.local scripts/serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "preview": "npm run start",
+    "test:responsive": "node tests/responsive.mjs",
+    "test": "tsc -p tsconfig.test.json && node --test .test-build/tests/*.test.js"
+  },
+  "dependencies": {
+    "@xyflow/react": "13.1.0",
+    "lucide-react": "1.94.0",
+    "next": "16.3.5",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.2",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  }
+}

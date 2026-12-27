@@ -8,4 +8,15 @@ __pycache__/
 testenv/
 inputs/
 .env
+.env.*
+!.env.api.example
 outputs/
+myenv/
+frontend/node_modules/
+frontend/dist/
+frontend/*.tsbuildinfo
+frontend/.env.local
+frontend/.env.*.local
+frontend/.test-build/
+frontend/.next/
+frontend/out/

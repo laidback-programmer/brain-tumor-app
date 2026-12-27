@@ -1,0 +1,8 @@
+{
+  "model_name": "Swin-EVDNet",
+  "dataset": "BraTS 2023 Adult Glioma",
+  "split": "held-out test set",
+  "test_patients": null,
+  "dice_score": null,
+  "high_uncertainty_cutoff": null
+}

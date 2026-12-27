@@ -64,7 +64,7 @@ def _same_grid(a: nib.Nifti1Image, b: nib.Nifti1Image) -> bool:
     return a.shape == b.shape and np.allclose(a.affine, b.affine, atol=1e-4)
 
 
-def load_patient_from_paths(paths: dict[str, Path]) -> tuple[torch.Tensor, nib.Nifti1Image]:
+def load_patient_from_paths(paths: dict[str, Path], *, on_aligned=None) -> tuple[torch.Tensor, nib.Nifti1Image]:
     """
     Load four modalities from file paths, preprocess, and return:
       tensor : float32 (1, 4, D, H, W)
@@ -80,7 +80,12 @@ def load_patient_from_paths(paths: dict[str, Path]) -> tuple[torch.Tensor, nib.N
                 img, (ref_shape, reference.affine),
                 order=1, mode="constant", cval=0.0,
             )
-        channels.append(zscore_nonzero(img.get_fdata(dtype=np.float32)))
+        volume = img.get_fdata(dtype=np.float32)
+        channels.append(zscore_nonzero(volume))
+        if on_aligned is not None:
+            # Display raw intensities on the exact grid used for inference.
+            on_aligned(mod, volume, reference.affine)
+        del volume
     stacked = np.stack(channels, axis=0)  # (4, D, H, W)
     if not np.isfinite(stacked).all():
         raise ValueError("Non-finite values after normalisation.")

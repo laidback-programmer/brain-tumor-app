@@ -15,4 +15,6 @@ if [ -n "$MODEL_WEIGHTS_PATH" ]; then
 fi
 
 echo "Starting Gradio app on http://localhost:7860 ..."
-testenv/bin/python app.py
+PYTHON="${PYTHON:-$SCRIPT_DIR/.venv/bin/python}"
+if [ ! -x "$PYTHON" ]; then PYTHON=python3; fi
+exec "$PYTHON" app.py

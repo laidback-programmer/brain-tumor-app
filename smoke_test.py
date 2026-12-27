@@ -1,77 +1,42 @@
-"""
-smoke_test.py — Verify the model loads and produces finite outputs.
+"""Run the backend inference path on one synthetic crop with a local checkpoint.
 
-Usage:
-    python smoke_test.py <path/to/best_slim.pt>
-
-Runs one forward pass with a random (1, 4, 96, 96, 96) tensor and
-prints output shapes. Exits with code 0 on success.
+Usage: python smoke_test.py <path/to/best_slim.pt>
 """
-import sys
+import argparse
+import os
 from pathlib import Path
 
+from inference import CLASS_NAMES, DEVICE, ROI_SIZE, get_model, sliding_window_predict
+import numpy as np
 import torch
 
-from model import SwinEVDNet3D
 
-if len(sys.argv) != 2:
-    print("Usage: python smoke_test.py <path_to_best_slim.pt>")
-    sys.exit(1)
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("weights", type=Path, help="Trusted local PyTorch checkpoint")
+    weights = parser.parse_args().weights.expanduser()
+    if not weights.is_file():
+        parser.error(f"Weights file not found: {weights}")
 
-weights_path = Path(sys.argv[1])
-if not weights_path.is_file():
-    print(f"ERROR: weights file not found: {weights_path}")
-    sys.exit(1)
+    os.environ["MODEL_WEIGHTS_PATH"] = str(weights)
+    model = get_model()
+    image = torch.randn(1, 4, *ROI_SIZE)
+    print(f"Running one crop on {DEVICE} with input shape {tuple(image.shape)}", flush=True)
+    probability, uncertainty, class_evidence = sliding_window_predict(model, image)
 
-print(f"Loading weights from {weights_path} ({weights_path.stat().st_size / 1e6:.1f} MB) …")
+    checks = (
+        ("probability", probability, ROI_SIZE),
+        ("uncertainty", uncertainty, ROI_SIZE),
+        ("class evidence", class_evidence, (len(CLASS_NAMES),)),
+    )
+    all_ok = True
+    for label, values, shape in checks:
+        finite = bool(np.isfinite(values).all())
+        print(f"{label:16s} {values.shape}  finite={finite}")
+        all_ok &= finite and values.shape == shape
+    print("OK" if all_ok else "FAILED: unexpected shape or non-finite output")
+    return 0 if all_ok else 1
 
-# Constructor must match training exactly
-model = SwinEVDNet3D(num_classes=3, encoder="swin")
 
-ckpt = torch.load(weights_path, map_location="cpu", weights_only=False)
-
-# Accept both a raw state dict and our custom swin-evdnet-v2-ckpt/2 format
-if isinstance(ckpt, dict) and "model" in ckpt and isinstance(ckpt["model"], dict):
-    state = ckpt["model"]
-    print("  Checkpoint format: swin-evdnet-v2-ckpt (key='model')")
-elif isinstance(ckpt, dict) and all(isinstance(k, str) for k in list(ckpt.keys())[:5]):
-    state = ckpt
-    print("  Checkpoint format: plain state dict")
-else:
-    print(f"ERROR: unrecognised checkpoint type: {type(ckpt)}")
-    sys.exit(1)
-
-# Strip DataParallel prefix if present
-n_module = sum(1 for k in state if k.startswith("module."))
-if n_module > 0:
-    state = {k.removeprefix("module."): v for k, v in state.items()}
-    print(f"  Stripped 'module.' prefix from {n_module} keys")
-
-model.load_state_dict(state, strict=True)
-model.eval()
-print("  State dict loaded (strict=True) ✓")
-print(f"  Parameters: {sum(p.numel() for p in model.parameters()) / 1e6:.2f}M")
-
-# Forward pass with random input: shape (1, 4, 96, 96, 96)
-# Use a tiny cls_mask so the classification head is also exercised
-x = torch.randn(1, 4, 96, 96, 96)
-cls_mask = torch.tensor([True])
-print(f"  Input shape: {tuple(x.shape)}")
-
-with torch.no_grad():
-    out = model(x, cls_mask=cls_mask, need_seg=True)
-
-print("\nOutput shapes and NaN checks:")
-all_ok = True
-for key, tensor in out.items():
-    has_nan = bool(torch.isnan(tensor).any())
-    print(f"  {key:20s} {tuple(tensor.shape)}  nan={has_nan}")
-    if has_nan:
-        all_ok = False
-
-if all_ok:
-    print("\nOK")
-    sys.exit(0)
-else:
-    print("\nFAILED — NaN detected in outputs")
-    sys.exit(1)
+if __name__ == "__main__":
+    raise SystemExit(main())
