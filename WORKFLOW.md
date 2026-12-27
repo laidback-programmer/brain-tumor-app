@@ -1,3 +1,5 @@
+> Current entry points: Next.js in `frontend/`, Python API in `api.py`, shared inference in `inference.py`, optional Gradio in `app.py`. See `README.md` and `frontend/API_CONTRACT.md` for current startup, authorization and data handling. The guide below documents the original Gradio architecture; its historical paths and deployment instructions have been superseded.
+
 # Comprehensive Workflow & Architecture Guide
 ## Swin-EVDNet v2 3D: Brain Tumor Segmentation & Evidential Uncertainty Profiling
 

@@ -1,0 +1,116 @@
+.review-modes, .review-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--page);
+  border-radius: .65rem;
+  padding: 4px;
+}
+.review-modes { margin-bottom: 10px; }
+.review-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.review-modes button, .review-choices button {
+  min-height: 44px;
+  padding: .4rem .25rem;
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: .45rem;
+}
+.review-modes button:is(:hover, [aria-pressed=true]),
+.review-choices button:is(:hover, [aria-pressed=true]) {
+  color: var(--text);
+  background: var(--accent-wash);
+  border-color: var(--border);
+}
+.review-modes button[aria-pressed=true], .review-choices button[aria-pressed=true] {
+  border-color: #858585;
+}
+.clinician-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+  margin-bottom: 10px;
+  font-size: .9rem;
+}
+.clinician-tools .slice-control { flex: 1.5 1 220px; margin: 0; }
+.clinician-tools .overlay-toggle { flex: 1 0 auto; }
+.clinician-tools .zoom-control {
+  display: grid;
+  grid-template-columns: auto 3em minmax(70px, 1fr);
+  gap: .4rem;
+  align-items: center;
+  flex: 1 1 165px;
+}
+.clinician-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.clinician-grid .review-image .image-viewport {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  max-height: min(420px, 46svh);
+}
+.clinician-grid .slice-badge { max-width: calc(100% - 18px); background: #17191be6; }
+.clinician-grid[aria-busy=true] .image-stage { visibility: hidden; }
+.clinician-loading {
+  position: absolute;
+  top: 5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: .4rem .8rem;
+  border-radius: .5rem;
+  background: var(--wash);
+}
+.clinician-form:not([hidden]) {
+  display: grid;
+  gap: .6rem;
+  padding: clamp(12px, 1.7vw, 19px);
+  font-size: .9rem;
+}
+.clinician-form h2 { font-size: 1.1rem; }
+.clinician-form h2:not(:first-child) {
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  margin-top: .3rem;
+}
+.clinician-form .muted { font-size: .85rem; }
+.history-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: .6rem; }
+.clinician-form label { display: grid; gap: .25rem; min-width: 0; }
+.clinician-form textarea, .clinician-form select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--page);
+  border: 1px solid var(--border);
+  border-radius: .5rem;
+  padding: .45rem .6rem;
+  resize: vertical;
+}
+.treatment-warning {
+  color: #fcd985;
+  background: #211b10;
+  border: 1px solid #685020;
+  padding: .65rem;
+  border-radius: .5rem;
+}
+@container review (width < 1010px) {
+  .review-workspace.clinician-mode { grid-template-columns: minmax(0, 1fr); }
+}
+@container review (620px <= width < 1010px) {
+  .clinician-mode .review-sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; grid-template-rows: auto 1fr; }
+  .clinician-form { grid-row: 1 / 3; }
+}
+@container (width < 560px) {
+  .clinician-grid { grid-template-columns: minmax(0, 1fr); }
+  .clinician-tools .slice-control { flex-basis: 100%; }
+  .clinician-grid .review-image .image-viewport { max-height: min(440px, 57svh); }
+}
